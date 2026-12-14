@@ -1,41 +1,43 @@
-# Audience Sentiment and Cinematic Attribute Analysis of The Shawshank Redemption
+# Understanding the Critic–Audience Divide in The Shawshank Redemption (1994)
 
-An individual Social Media Analytics project using Python and the classroom NLP and text-mining methods.
+**Katru Ricky Ponting | MBA25135 | IIM Jammu | Social Media Analytics**
 
-## Data source
-- [Movie-specific dataset on Hugging Face](https://huggingface.co/datasets/Daksh0505/IMDB-Reviews/blob/main/tt0111161_reviews.json)
-- [Parent dataset repository](https://huggingface.co/datasets/Daksh0505/IMDB-Reviews)
-- Collection method: repository download using Requests and Pandas; not live IMDb scraping.
-- Raw records: 9,184; unique written reviews: 7,678; supervised corpus: 7,530; topic corpus: 6,356.
+## Objective
+Compare professional critic excerpts and general audience reviews of the same film using sentiment analysis, cinematic attribute frequencies, named entities, parts of speech and shared topic models. Use the observed differences to develop hypotheses for film marketing and audience communication. This is a single-film exploratory pilot, not a completed multiple-film or causal study.
 
-## Methodology
-Data audit, regex cleaning, tokenization, stopwords, Porter/Snowball stemming and WordNet lemmatization; Counter and WordCloud; spaCy NER, POS and dependency parsing; Bag of Words and TF-IDF; classroom CART and class-weighted CART; VADER; MALLET and Tomotopy LDA; topic prevalence, heatmaps and Jaccard top-word comparison.
+## Data sources
+- Audience: [Daksh0505/IMDB-Reviews](https://huggingface.co/datasets/Daksh0505/IMDB-Reviews/blob/main/tt0111161_reviews.json).
+- Critics: [contemmcm/rotten_tomatoes, original.csv](https://huggingface.co/datasets/contemmcm/rotten_tomatoes/blob/main/original.csv), filtered to `shawshank_redemption`.
+- Collection method: repository download (not live scraping).
 
-## Saved results
-| Model | Accuracy | Balanced accuracy | Negative recall | Negative F1 |
-|---|---:|---:|---:|---:|
-| Majority baseline | 97.21% | 50.00% | 0.00% | 0.00% |
-| CART | 97.41% | 54.73% | 9.52% | 17.02% |
-| Weighted CART | 88.38% | 62.80% | 35.71% | 14.63% |
-| VADER | 90.50% | 63.90% | 35.71% | 17.34% |
+### Verified input snapshot
+| Metric | Audience | Critics |
+|---|---:|---:|
+| Original records | 9,184 | 78 |
+| Missing/placeholder text removed | 1,461 | 6 |
+| Known unrelated text removed | 3 | 0 |
+| Duplicate text removed | 42 | 0 |
+| Unique usable text | 7,678 | 72 |
+| Eligible source labels | 7,532 | 72 |
+| Mean words per review | 119.95 | 18.38 |
 
-The 1,506-review held-out test set contains 42 negative labels. VADER has the highest balanced accuracy and negative F1, but negative detection remains weak. Recurring discussion themes include hope, friendship, prison life, storytelling and acting. General appreciation and prison/character topics have 81.82% top-word Jaccard overlap across the two LDA models.
+The merged dataset contains 7,750 rows. IMDb ratings 1–4 are mapped to negative and 5–10 to non-negative; missing/conflicting ratings are excluded from supervised evaluation. Rotten Tomatoes favorable/unfavorable labels are mapped separately. They are not equivalent scales.
 
-## How to run in Google Colab
-1. Download `SMA_Shawshank_Final_Annotated.ipynb` and open it in Colab (File > Upload notebook).
-2. If the CSV is not already available locally, execute the following in a separate cell before the first analysis cell:
+## Run in Google Colab
+1. Upload `SMA_Shawshank_Comparative.ipynb` in Google Colab.
+2. Upload `Shawshank_Combined_Reviews.csv` to the Colab Files panel (root of the runtime, usually `/content`). The notebook can reconstruct the dataset from source URLs if the CSV is absent, but source snapshots may change.
+3. Select Runtime → Run all. Internet access is required for dependencies, NLTK resources, spaCy model and MALLET 2.0.8. Java is required for MALLET.
+4. Inspect all results, add your own interpretations, and download the executed notebook. The notebook produces an aggregate-output ZIP.
 
-```python
-import requests
-import pandas as pd
-url = 'https://huggingface.co/datasets/Daksh0505/IMDB-Reviews/resolve/main/tt0111161_reviews.json'
-response = requests.get(url, timeout=60)
-response.raise_for_status()
-pd.DataFrame(response.json()['reviews']).to_csv('Shawshank_Redemption_Raw_Reviews.csv', index=False)
-```
+## Methods
+- NLTK regex tokenization, stopword removal, Porter and Snowball stemming, WordNet lemmatization.
+- Normalized frequencies, WordClouds, predeclared cinematic attribute dictionaries, spaCy NER, POS and dependency parsing.
+- Bag of Words, TF-IDF and classroom CART (depth 3), weighted CART and majority baseline; training on audience text, testing on audience holdout and critic transfer set.
+- VADER applied to raw text with common negative threshold; report group distributions and negative-class metrics.
+- Shared MALLET and Tomotopy LDA models with four exploratory topics on a 3:1 length-matched audience-to-critic subset; compare group-level mean topic probabilities and top-word overlap.
 
-3. Run the notebook in order. NLTK resources, the spaCy English model, Little MALLET Wrapper, MALLET 2.0.8 (requires Java), and Tomotopy are installed/downloaded as needed by the notebook. Internet access is required for those downloads.
-4. Inspect the outputs. Model topics may change on rerun; the Markdown summarizes the supplied saved run. The final cell creates `SMA_aggregate_outputs.zip` locally.
+## Limitations
+Reviewer type is confounded with platform and excerpt format. Critics are few and their texts are short; matching controls length only approximately. Audience dates are unavailable. Results are descriptive, not causal; do not claim changes in audience mindset over time. Residual irrelevant content and near duplicates may remain. Topic labels require human validation. The supplied input counts are verified, but the new end-to-end NLP/model results need to be generated in Colab.
 
-## Limitations and responsible use
-Ratings are proxies for sentiment; negative samples are rare; near-duplicates, off-topic content and imperfect NER remain. Fifteen topics were chosen to follow classroom practice. Results are exploratory and not population-level or causal. The source repository is third-party; check underlying rights before redistributing any reviews. This package excludes the raw CSV and omits selected saved individual-review excerpts. Rerunning the notebook will recreate review-level outputs locally. Review the notebook and explain its methods independently before submission.
+## Public repository
+Publish the executed notebook and this README. Keep the merged text CSV and MALLET training artifacts private unless redistribution is permitted. Share only aggregate output tables where appropriate. Credit the source repositories and check their applicable rights and terms. If GitHub cannot render the notebook, use Colab's GitHub notebook viewer.
